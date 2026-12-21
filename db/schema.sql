@@ -6,3 +6,9 @@ CREATE TABLE users (
     role TEXT NOT NULL DEFAULT 'buyer' CHECK (role IN ('buyer', 'seller')),
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE categories (
+    id serial PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE,
+    parent_id INT REFERENCES categories(id) ON DELETE SET NULL
+);
