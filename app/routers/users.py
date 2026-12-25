@@ -7,7 +7,7 @@ from app.security import create_access_token, hash_password, verify_password
 
 router = APIRouter(prefix="/users", tags=["users"])
 
-@router.post("/users", response_model=UserOut, status_code=201)
+@router.post("", response_model=UserOut, status_code=201)
 def create_user(user: UserCreate):
     hashed_password = hash_password(user.password)
     try:
@@ -28,7 +28,7 @@ def create_user(user: UserCreate):
         role=new_user[3],
     )
     
-@router.post("/users/login")
+@router.post("/login")
 def login_user(credentials: LoginIn):
     with get_conn() as conn:
         with conn.cursor() as cur:
