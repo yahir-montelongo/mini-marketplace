@@ -1,9 +1,10 @@
 import psycopg
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
 from app.db import get_conn
 from app.schemas import LoginIn, UserCreate, UserOut
 from app.security import create_access_token, hash_password, verify_password
+from app.deps import get_current_user
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -45,3 +46,7 @@ def login_user(credentials: LoginIn):
         "access_token": create_access_token(str(user_record[0])),
         "token_type": "bearer",
     }
+    
+@router.get("/me", response_model=UserOut)
+def read_me(current_user: dict = Depends(get_current_user)):
+    return UserOut(**current_user)
