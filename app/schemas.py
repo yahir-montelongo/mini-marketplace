@@ -1,12 +1,6 @@
 from uuid import UUID
-
-from pydantic import BaseModel, EmailStr
-
-class UserCreate(BaseModel):
-    email: EmailStr
-    password: str
-    full_name: str
-
+from typing import Literal
+from pydantic import BaseModel, EmailStr, Field
 
 class UserOut(BaseModel):
     id: UUID
@@ -17,3 +11,27 @@ class UserOut(BaseModel):
 class LoginIn(BaseModel):
     email: EmailStr
     password: str
+    
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str
+    full_name: str
+    role: Literal["buyer", "seller"] = "buyer"
+    
+
+class ProductCreate(BaseModel):
+    title: str
+    description: str | None = None
+    price_cents: int = Field(ge=0)
+    stock: int = Field(default=0, ge=0)
+    category_id: int | None = None
+
+class ProductOut(BaseModel):
+    id: UUID
+    seller_id: UUID
+    category_id: int | None
+    title: str
+    description: str | None
+    price_cents: int
+    stock: int
+    is_active: bool

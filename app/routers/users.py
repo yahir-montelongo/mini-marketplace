@@ -15,10 +15,9 @@ def create_user(user: UserCreate):
         with get_conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(
-                    "INSERT INTO users (email, password_hash, full_name) "
-                    "VALUES (%s, %s, %s) RETURNING id, email, full_name, role",
-                    (user.email, hashed_password, user.full_name),
-                )
+                    "INSERT INTO users (email, password_hash, full_name, role) "
+"VALUES (%s, %s, %s, %s) RETURNING id, email, full_name, role",
+(user.email, hashed_password, user.full_name, user.role),)
                 new_user = cur.fetchone()
     except psycopg.errors.UniqueViolation:
         raise HTTPException(status_code=409, detail="El correo ya está registrado")
