@@ -11,7 +11,7 @@ def hash_password(password: str) -> str:
 def verify_password(password: str, hashed: str) -> bool:
     return password_hash.verify(password, hashed)
 
-SECRET_KEY = os.getenv("SECRET_KEY", "clave-solo-para-desarrollo")
+SECRET_KEY = os.getenv("SECRET_KEY", "clave-de-desarrollo-del-mini-marketplace-2026")
 ALGORITHM = "HS256"
 
 def create_access_token(user_id: str) -> str:

@@ -1,0 +1,50 @@
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.db import get_conn
+from app.deps import get_current_user
+from app.schemas import ProductCreate, ProductOut
+
+router = APIRouter(prefix="/products", tags=["products"])
+
+@router.post("", response_model=ProductOut, status_code=201)
+def create_product(
+    product: ProductCreate,
+    current_user: dict = Depends(get_current_user),
+):
+    if current_user["role"] != "seller":
+        raise HTTPException(
+            status_code=403, detail="Solo los vendedores pueden crear productos"
+        )
+    try:
+        with get_conn() as conn:
+            with conn.cursor() as cur:
+                cur.execute(
+                    "INSERT INTO products "
+                    "(seller_id, category_id, title, description, price_cents, stock) "
+                    "VALUES (%s, %s, %s, %s, %s, %s) "
+                    "RETURNING id, seller_id, category_id, title, description, "
+                    "price_cents, stock, is_active",
+                    (
+                        current_user["id"],
+                        product.category_id,
+                        product.title,
+                        product.description,
+                        product.price_cents,
+                        product.stock,
+                    ),
+                )
+                row = cur.fetchone()
+    except psycopg.errors.ForeignKeyViolation:
+        raise HTTPException(status_code=422, detail="La categoría no existe")
+
+    return ProductOut(
+        id=row[0],
+        seller_id=row[1],
+        category_id=row[2],
+        title=row[3],
+        description=row[4],
+        price_cents=row[5],
+        stock=row[6],
+        is_active=row[7],
+    )
