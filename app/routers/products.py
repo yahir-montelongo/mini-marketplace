@@ -7,6 +7,25 @@ from app.schemas import ProductCreate, ProductOut
 
 router = APIRouter(prefix="/products", tags=["products"])
 
+PRODUCT_COLUMNS = (
+    "id, seller_id, category_id, title, description, "
+    "price_cents, stock, is_active"
+)
+
+
+def row_to_product(row) -> ProductOut:
+    return ProductOut(
+        id=row[0],
+        seller_id=row[1],
+        category_id=row[2],
+        title=row[3],
+        description=row[4],
+        price_cents=row[5],
+        stock=row[6],
+        is_active=row[7],
+    )
+
+
 @router.post("", response_model=ProductOut, status_code=201)
 def create_product(
     product: ProductCreate,
@@ -23,8 +42,7 @@ def create_product(
                     "INSERT INTO products "
                     "(seller_id, category_id, title, description, price_cents, stock) "
                     "VALUES (%s, %s, %s, %s, %s, %s) "
-                    "RETURNING id, seller_id, category_id, title, description, "
-                    "price_cents, stock, is_active",
+                    "RETURNING " + PRODUCT_COLUMNS,
                     (
                         current_user["id"],
                         product.category_id,
@@ -38,13 +56,17 @@ def create_product(
     except psycopg.errors.ForeignKeyViolation:
         raise HTTPException(status_code=422, detail="La categoría no existe")
 
-    return ProductOut(
-        id=row[0],
-        seller_id=row[1],
-        category_id=row[2],
-        title=row[3],
-        description=row[4],
-        price_cents=row[5],
-        stock=row[6],
-        is_active=row[7],
-    )
+    return row_to_product(row)
+
+
+@router.get("", response_model=list[ProductOut])
+def list_products():
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT " + PRODUCT_COLUMNS + " FROM products "
+                "WHERE is_active = TRUE ORDER BY created_at DESC"
+            )
+            rows = cur.fetchall()
+
+    return [row_to_product(r) for r in rows]
