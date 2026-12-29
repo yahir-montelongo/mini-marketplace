@@ -1,6 +1,6 @@
 import psycopg
 from fastapi import APIRouter, Depends, HTTPException
-
+from uuid import UUID
 from app.db import get_conn
 from app.deps import get_current_user
 from app.schemas import ProductCreate, ProductOut
@@ -70,3 +70,19 @@ def list_products():
             rows = cur.fetchall()
 
     return [row_to_product(r) for r in rows]
+
+@router.get("/{product_id}", response_model=ProductOut)
+def get_product(product_id: UUID):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+    "SELECT " + PRODUCT_COLUMNS + " FROM products "
+    "WHERE id = %s AND is_active = TRUE",
+    (product_id,),
+)
+            row = cur.fetchone()
+
+    if not row:
+        raise HTTPException(status_code=404, detail="Producto no encontrado")
+
+    return row_to_product(row)
