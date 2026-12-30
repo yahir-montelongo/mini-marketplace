@@ -35,3 +35,7 @@ class ProductOut(BaseModel):
     price_cents: int
     stock: int
     is_active: bool
+    
+class CartItemIn(BaseModel):
+    product_id: UUID
+    quantity: int = Field(gt=0)
