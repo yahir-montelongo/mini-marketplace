@@ -39,3 +39,15 @@ class ProductOut(BaseModel):
 class CartItemIn(BaseModel):
     product_id: UUID
     quantity: int = Field(gt=0)
+
+class CartItemOut(BaseModel):
+    product_id: UUID
+    title: str
+    unit_price_cents: int
+    quantity: int
+    subtotal_cents: int
+
+
+class CartOut(BaseModel):
+    items: list[CartItemOut]
+    total_cents: int
