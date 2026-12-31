@@ -51,3 +51,15 @@ class CartItemOut(BaseModel):
 class CartOut(BaseModel):
     items: list[CartItemOut]
     total_cents: int
+    
+class OrderItemOut(BaseModel):
+    product_id: UUID
+    quantity: int
+    unit_price_cents: int
+
+
+class OrderOut(BaseModel):
+    id: UUID
+    status: str
+    total_cents: int
+    items: list[OrderItemOut]
