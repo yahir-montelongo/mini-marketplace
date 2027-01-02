@@ -66,3 +66,42 @@ def create_order(current_user: dict = Depends(get_current_user)):
             for r in rows
         ],
     )
+    
+@router.get("", response_model=list[OrderOut])
+def list_orders(current_user: dict = Depends(get_current_user)):
+    with get_conn() as conn:
+        with conn.cursor() as cur:
+            cur.execute(
+                "SELECT id, status, total_cents FROM orders "
+                "WHERE buyer_id = %s ORDER BY created_at DESC",
+                (current_user["id"],),
+            )
+            orders = cur.fetchall()
+            cur.execute(
+                "SELECT oi.order_id, oi.product_id, oi.quantity, oi.unit_price_cents "
+                "FROM order_items oi "
+                "JOIN orders o ON o.id = oi.order_id "
+                "WHERE o.buyer_id = %s",
+                (current_user["id"],),
+            )
+            item_rows = cur.fetchall()
+            
+    items_by_order = {}
+    for order_id, product_id, quantity, unit_price in item_rows:
+        items_by_order.setdefault(order_id, []).append(
+            OrderItemOut(
+                product_id=product_id,
+                quantity=quantity,
+                unit_price_cents=unit_price,
+            )
+        )
+    
+    return [
+        OrderOut(
+            id=o[0],
+            status=o[1],
+            total_cents=o[2],
+            items=items_by_order.get(o[0], []),
+        )
+        for o in orders
+    ]
